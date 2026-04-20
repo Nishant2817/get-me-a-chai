@@ -64,11 +64,16 @@ export const authoptions = NextAuth({
       return true  
     },
     async session ({ session, user, token }) {
-      await connectDb()
-      const dbUser = await User.findOne({email: session.user.email})
-      if (dbUser) {
-        session.user.name = dbUser.username
-        session.user.username = dbUser.username
+      try {
+        await connectDb()
+        const dbUser = await User.findOne({email: session.user.email})
+        if (dbUser) {
+          session.user.name = dbUser.username
+          session.user.username = dbUser.username
+        }
+      } catch(err) {
+        console.error('session callback error:', err.message)
+        // Return session as-is if DB lookup fails
       }
       return session
     }
